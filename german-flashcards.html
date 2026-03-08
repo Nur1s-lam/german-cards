@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deutsch Meister — Учи немецкий</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #151820;
+      --surface2: #1c2030;
+      --border: #252a3a;
+      --accent: #5b8fff;
+      --accent2: #a78bfa;
+      --accent3: #34d399;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --text: #e8eaf0;
+      --muted: #6b7280;
+      --card-front: linear-gradient(145deg, #1c2240, #151b30);
+      --card-back: linear-gradient(145deg, #1a2d28, #141e2a);
+      --radius: 16px;
+      --radius-lg: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── BG NOISE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── GLOW ORBS ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.25;
+    }
+    .orb-1 { width: 500px; height: 500px; background: #2563eb; top: -200px; right: -100px; }
+    .orb-2 { width: 400px; height: 400px; background: #7c3aed; bottom: -150px; left: -100px; }
+
+    /* ── AUTH SCREEN ── */
+    #authScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      animation: fadeIn 0.4s ease;
+    }
+
+    #authScreen.hidden { display: none; }
+
+    .auth-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+      animation: slideUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .auth-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .auth-subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    .tab-switch {
+      display: flex;
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 24px;
+      gap: 4px;
+    }
+
+    .tab-switch button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .tab-switch button.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(91,143,255,0.4);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 15px;
+      transition: border 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(91,143,255,0.15);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      box-shadow: 0 4px 20px rgba(91,143,255,0.35);
+      margin-top: 4px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(91,143,255,0.5);
+    }
+
+    .auth-error {
+      color: var(--danger);
+      font-size: 13px;
+      text-align: center;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    /* ── APP ── */
+    #app { display: none; min-height: 100vh; position: relative; z-index: 1; }
+    #app.visible { display: block; }
+
+    /* ── HEADER ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(13,15,20,0.85);
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .streak-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(251,191,36,0.12);
+      border: 1px solid rgba(251,191,36,0.25);
+      border-radius: 30px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--warning);
+    }
+
+    .daily-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(91,143,255,0.12);
+      border: 1px solid rgba(91,143,255,0.25);
+      border-radius: 30px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .avatar-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+      position: relative;
+    }
+
+    .user-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+      min-width: 180px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+      z-index: 200;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .user-menu.hidden { display: none; }
+
+    .user-menu-name {
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+
+    .user-menu button {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s;
+    }
+
+    .user-menu button:hover { background: var(--surface2); }
+    .user-menu button.logout { color: var(--danger); }
+
+    /* ── NAV ── */
+    .nav {
+      display: flex;
+      gap: 4px;
+      padding: 12px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .nav::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 16px;
+      color: var(--muted);
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover { background: var(--surface2); color: var(--text); }
+
+    .nav-btn.active {
+      background: rgba(91,143,255,0.12);
+      border-color: rgba(91,143,255,0.3);
+      color: var(--accent);
+    }
+
+    .nav-icon { font-size: 16px; }
+
+    /* ── MAIN ── */
+    .main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+
+    .screen { animation: fadeIn 0.3s ease; }
+    .screen.hidden { display: none !important; }
+
+    /* ── LEARN SCREEN ── */
+    .learn-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 36px 10px 14px;
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      appearance: none;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .select-wrap select:focus { border-color: var(--accent); }
+
+    .select-wrap::after {
+      content: '▾';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 13px;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .btn-ghost {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      color: var(--muted);
+      font-family: 'Manrope', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex: 1;
+    }
+
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── PROGRESS BAR ── */
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── FLASHCARD ── */
+    .card-wrap {
+      perspective: 1200px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      min-height: 300px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+
+    .card.flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 1px solid rgba(91,143,255,0.15);
+      background: var(--card-front);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .card-face.back {
+      transform: rotateY(180deg);
+      background: var(--card-back);
+      border-color: rgba(52,211,153,0.2);
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+      background: var(--surface2);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .card-word {
+      font-family: 'Syne', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+      word-break: break-word;
+      line-height: 1.1;
+    }
+
+    .card-topic {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-hint {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-answer {
+      font-family: 'Syne', sans-serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--accent3);
+      margin-bottom: 12px;
+    }
+
+    .card-article {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .card-example {
+      background: rgba(255,255,255,0.04);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text);
+      text-align: left;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .card-example .example-ru {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 13px;
+    }
+
+    /* ── GRADE BUTTONS ── */
+    .grade-btns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .grade-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .grade-btn .icon { font-size: 20px; }
+    .grade-btn:hover { transform: translateY(-3px); }
+
+    .grade-btn.flip {
+      border-color: rgba(91,143,255,0.3);
+      background: rgba(91,143,255,0.08);
+      color: var(--accent);
+    }
+
+    .grade-btn.bad {
+      border-color: rgba(248,113,113,0.3);
+      background: rgba(248,113,113,0.08);
+      color: var(--danger);
+    }
+
+    .grade-btn.medium {
+      border-color: rgba(251,191,36,0.3);
+      background: rgba(251,191,36,0.08);
+      color: var(--warning);
+    }
+
+    .grade-btn.good {
+      border-color: rgba(52,211,153,0.3);
+      background: rgba(52,211,153,0.08);
+      color: var(--accent3);
+    }
+
+    .grade-btn.flip:hover { background: rgba(91,143,255,0.18); }
+    .grade-btn.bad:hover { background: rgba(248,113,113,0.18); }
+    .grade-btn.medium:hover { background: rgba(251,191,36,0.18); }
+    .grade-btn.good:hover { background: rgba(52,211,153,0.18); }
+
+    .secondary-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-sm {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      color: var(--muted);
+      font-family: 'Manrope', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-sm:hover { border-color: var(--accent2); color: var(--accent2); }
+    .btn-sm.active-hard { border-color: var(--warning); color: var(--warning); background: rgba(251,191,36,0.08); }
+
+    /* ── QUIZ ── */
+    .quiz-prompt {
+      text-align: center;
+      padding: 32px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 16px;
+    }
+
+    .quiz-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+
+    .quiz-word {
+      font-family: 'Syne', sans-serif;
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-option {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(91,143,255,0.08);
+      transform: translateY(-2px);
+    }
+
+    .quiz-option.correct {
+      border-color: var(--accent3);
+      background: rgba(52,211,153,0.12);
+      color: var(--accent3);
+    }
+
+    .quiz-option.wrong {
+      border-color: var(--danger);
+      background: rgba(248,113,113,0.12);
+      color: var(--danger);
+    }
+
+    .quiz-result {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quiz-result.correct { background: rgba(52,211,153,0.12); color: var(--accent3); }
+    .quiz-result.wrong { background: rgba(248,113,113,0.12); color: var(--danger); }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 500px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .stat-card:hover { transform: translateY(-3px); }
+
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .stat-value.blue { color: var(--accent); }
+    .stat-value.green { color: var(--accent3); }
+    .stat-value.yellow { color: var(--warning); }
+    .stat-value.red { color: var(--danger); }
+    .stat-value.purple { color: var(--accent2); }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .section-head {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hard-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .word-chip {
+      background: var(--surface);
+      border: 1px solid rgba(248,113,113,0.2);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .word-chip strong {
+      font-family: 'Syne', sans-serif;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    .word-chip .chip-ru { color: var(--muted); font-size: 14px; }
+    .word-chip .chip-tag {
+      font-size: 11px;
+      background: rgba(248,113,113,0.12);
+      color: var(--danger);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    /* ── ADD SCREEN ── */
+    .add-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+
+    .add-panel h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .add-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .add-grid.one { grid-template-columns: 1fr; }
+
+    .input-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(91,143,255,0.15);
+    }
+
+    .input-field::placeholder { color: var(--muted); }
+
+    .input-select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+      transition: border 0.2s;
+    }
+
+    .input-select:focus { border-color: var(--accent); }
+
+    .save-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 28px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      box-shadow: 0 4px 20px rgba(91,143,255,0.3);
+    }
+
+    .save-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(91,143,255,0.45); }
+
+    .cancel-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 20px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cancel-btn:hover { border-color: var(--muted); color: var(--text); }
+
+    /* ── WORDS SCREEN ── */
+    .words-filter {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .words-filter::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 7px 16px;
+      color: var(--muted);
+      font-family: 'Manrope', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: rgba(91,143,255,0.12);
+      border-color: rgba(91,143,255,0.4);
+      color: var(--accent);
+    }
+
+    .word-list-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .word-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .word-card:hover { border-color: var(--accent); transform: translateX(4px); }
+
+    .word-card-info {}
+    .word-card-de {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .word-card-ru { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+
+    .word-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .word-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--surface2);
+      color: var(--muted);
+    }
+
+    .word-tag.hard { background: rgba(248,113,113,0.12); color: var(--danger); }
+    .word-tag.often { background: rgba(251,191,36,0.12); color: var(--warning); }
+    .word-tag.rare { background: rgba(52,211,153,0.12); color: var(--accent3); }
+
+    .word-card-actions { display: flex; gap: 8px; }
+
+    .word-edit-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      color: var(--muted);
+      font-family: 'Manrope', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .word-edit-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .word-del-btn {
+      background: transparent;
+      border: 1px solid rgba(248,113,113,0.2);
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: var(--danger);
+      font-family: 'Manrope', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .word-del-btn:hover { background: rgba(248,113,113,0.1); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+      z-index: 300;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.success { border-color: rgba(52,211,153,0.4); color: var(--accent3); }
+    .toast.error { border-color: rgba(248,113,113,0.4); color: var(--danger); }
+    .toast.info { border-color: rgba(91,143,255,0.4); color: var(--accent); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+    }
+
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-state p { font-size: 15px; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .card-face {
+      animation: none;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 520px) {
+      .learn-controls { grid-template-columns: 1fr; }
+      .grade-btns { grid-template-columns: repeat(2, 1fr); }
+      .quiz-options { grid-template-columns: 1fr; }
+      .add-grid { grid-template-columns: 1fr; }
+      .header { padding: 12px 16px; }
+      .main { padding: 16px 12px; }
+      .card-word { font-size: 32px; }
+      .auth-box { padding: 28px 20px; margin: 16px; }
+      .streak-badge, .daily-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen">
+    <div class="auth-box">
+      <div class="auth-logo">Deutsch Meister</div>
+      <div class="auth-subtitle">Твой личный помощник в изучении немецкого</div>
+
+      <div class="tab-switch">
+        <button id="tabLogin" class="active" onclick="switchAuthTab('login')">Войти</button>
+        <button id="tabReg" onclick="switchAuthTab('register')">Регистрация</button>
+      </div>
+
+      <div id="loginForm">
+        <div class="field">
+          <label>Имя пользователя</label>
+          <input id="loginUsername" type="text" placeholder="Введи имя" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>Пароль</label>
+          <input id="loginPassword" type="password" placeholder="Введи пароль" autocomplete="current-password" />
+        </div>
+        <button class="btn-primary" onclick="doLogin()">Войти</button>
+      </div>
+
+      <div id="registerForm" class="screen hidden">
+        <div class="field">
+          <label>Имя</label>
+          <input id="regName" type="text" placeholder="Как тебя зовут?" />
+        </div>
+        <div class="field">
+          <label>Имя пользователя</label>
+          <input id="regUsername" type="text" placeholder="Придумай логин" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>Пароль</label>
+          <input id="regPassword" type="password" placeholder="Придумай пароль" autocomplete="new-password" />
+        </div>
+        <button class="btn-primary" onclick="doRegister()">Создать аккаунт</button>
+      </div>
+
+      <div class="auth-error" id="authError"></div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app">
+    <header class="header">
+      <div class="logo">Deutsch Meister</div>
+      <div class="header-right">
+        <div class="streak-badge">🔥 <span id="streakCount">1</span> дней</div>
+        <div class="daily-badge">🎯 <span id="dailyLeft">20</span> осталось</div>
+        <div style="position:relative">
+          <button class="avatar-btn" id="avatarBtn" onclick="toggleUserMenu()">
+            <span id="avatarLetter">U</span>
+          </button>
+          <div class="user-menu hidden" id="userMenu">
+            <div class="user-menu-name" id="menuUserName">Пользователь</div>
+            <button onclick="showScreen('statsScreen')">📊 Статистика</button>
+            <button class="logout" onclick="doLogout()">← Выйти</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-screen="learnScreen" onclick="showScreen('learnScreen')">
+        <span class="nav-icon">🎴</span> Учить
+      </button>
+      <button class="nav-btn" data-screen="addScreen" onclick="showScreen('addScreen')">
+        <span class="nav-icon">➕</span> Добавить
+      </button>
+      <button class="nav-btn" data-screen="statsScreen" onclick="showScreen('statsScreen')">
+        <span class="nav-icon">📊</span> Статистика
+      </button>
+      <button class="nav-btn" data-screen="wordsScreen" onclick="showScreen('wordsScreen')">
+        <span class="nav-icon">📚</span> Все слова
+      </button>
+    </nav>
+
+    <main class="main">
+
+      <!-- LEARN SCREEN -->
+      <section id="learnScreen" class="screen">
+        <div class="learn-controls">
+          <div class="select-wrap">
+            <select id="modeSelect">
+              <option value="de-ru">🇩🇪 → 🇷🇺 Немецкий → Русский</option>
+              <option value="ru-de">🇷🇺 → 🇩🇪 Русский → Немецкий</option>
+              <option value="mixed">🔀 Случайный режим</option>
+              <option value="quiz">📝 Мини-тест</option>
+            </select>
+          </div>
+          <div class="select-wrap">
+            <select id="categoryFilter">
+              <option value="all">Все категории</option>
+              <option value="often">Повторять чаще</option>
+              <option value="rare">Повторять реже</option>
+              <option value="hard-only">🔥 Только трудные</option>
+            </select>
+          </div>
+          <div class="select-wrap">
+            <select id="topicFilter">
+              <option value="all">Все темы</option>
+            </select>
+          </div>
+          <div class="action-btns" style="margin:0;display:flex;gap:8px;">
+            <button class="btn-ghost" onclick="shuffleWords()" style="flex:1">🔀 Перемешать</button>
+            <button class="btn-ghost" onclick="confirmReset()" style="flex:1;color:#f87171;border-color:rgba(248,113,113,0.25)">↺ Сброс</button>
+          </div>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+
+        <!-- FLASHCARD VIEW -->
+        <div id="flashcardView">
+          <div class="card-wrap">
+            <div class="card" id="card" onclick="flipCard()">
+              <div class="card-face front" id="frontFace"></div>
+              <div class="card-face back" id="backFace"></div>
+            </div>
+          </div>
+
+          <div class="grade-btns">
+            <button class="grade-btn flip" onclick="flipCard()">
+              <span class="icon">👁</span> Показать
+            </button>
+            <button class="grade-btn bad" onclick="gradeCurrent('unknown')">
+              <span class="icon">✗</span> Не знаю
+            </button>
+            <button class="grade-btn medium" onclick="gradeCurrent('almost')">
+              <span class="icon">〜</span> Почти
+            </button>
+            <button class="grade-btn good" onclick="gradeCurrent('known')">
+              <span class="icon">✓</span> Знаю!
+            </button>
+          </div>
+
+          <div class="secondary-btns">
+            <button class="btn-sm" id="hardBtn" onclick="toggleHard()">
+              🔥 В трудные
+            </button>
+            <button class="btn-sm" onclick="moveNext()">
+              → Следующая
+            </button>
+          </div>
+        </div>
+
+        <!-- QUIZ VIEW -->
+        <div id="quizView" class="screen hidden">
+          <div class="quiz-prompt">
+            <div class="quiz-label">Выбери правильный перевод</div>
+            <div class="quiz-word" id="quizPrompt"></div>
+          </div>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-result" id="quizResult"></div>
+          <button class="btn-ghost" style="width:100%;justify-content:center" onclick="renderQuiz()">→ Следующий вопрос</button>
+        </div>
+      </section>
+
+      <!-- ADD SCREEN -->
+      <section id="addScreen" class="screen hidden">
+        <div class="add-panel">
+          <h2 id="addFormTitle">✨ Добавить слово</h2>
+          <input type="hidden" id="editWordId" />
+
+          <div class="add-grid">
+            <div>
+              <label class="input-label">Немецкое слово</label>
+              <input class="input-field" id="quickWordInput" type="text" placeholder="der Tisch / essen" />
+            </div>
+            <div>
+              <label class="input-label">Русский перевод</label>
+              <input class="input-field" id="quickTranslateInput" type="text" placeholder="стол / есть" />
+            </div>
+          </div>
+
+          <div class="add-grid">
+            <div>
+              <label class="input-label">Артикль</label>
+              <input class="input-field" id="articleInput" type="text" placeholder="der / die / das" />
+            </div>
+            <div>
+              <label class="input-label">Тема</label>
+              <input class="input-field" id="topicInput" type="text" placeholder="Дом / Учёба / Еда" />
+            </div>
+          </div>
+
+          <div class="add-grid one" style="margin-bottom:14px">
+            <div>
+              <label class="input-label">Категория</label>
+              <select class="input-select" id="newCategoryInput">
+                <option value="often">Повторять чаще</option>
+                <option value="rare">Повторять реже</option>
+                <option value="reverse">Обратный режим</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="add-grid">
+            <div>
+              <label class="input-label">Пример (нем.)</label>
+              <input class="input-field" id="exampleDeInput" type="text" placeholder="Der Tisch ist groß." />
+            </div>
+            <div>
+              <label class="input-label">Перевод примера</label>
+              <input class="input-field" id="exampleRuInput" type="text" placeholder="Стол большой." />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:20px">
+            <button class="save-btn" onclick="saveWord()">💾 Сохранить</button>
+            <button class="cancel-btn" onclick="clearForm()">Отмена</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS SCREEN -->
+      <section id="statsScreen" class="screen hidden">
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="section-head">🔥 Трудные слова</div>
+        <div class="hard-list" id="hardWordsList"></div>
+      </section>
+
+      <!-- WORDS SCREEN -->
+      <section id="wordsScreen" class="screen hidden">
+        <div class="words-filter" id="wordsFilter">
+          <button class="filter-chip active" data-filter="all" onclick="filterWords('all', this)">Все</button>
+          <button class="filter-chip" data-filter="often" onclick="filterWords('often', this)">Часто</button>
+          <button class="filter-chip" data-filter="rare" onclick="filterWords('rare', this)">Редко</button>
+          <button class="filter-chip" data-filter="hard" onclick="filterWords('hard', this)">Трудные</button>
+        </div>
+        <div class="word-list-grid" id="allWordsList"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ─── DATA LAYER ───────────────────────────────────────────────
+    const defaultWords = [
+      { id:1, de:'der Tisch', ru:'стол', article:'der', topic:'Дом', category:'often', exampleDe:'Der Tisch ist groß.', exampleRu:'Стол большой.', hard:false, shown:0, correct:0 },
+      { id:2, de:'die Schule', ru:'школа', article:'die', topic:'Учёба', category:'rare', exampleDe:'Die Schule ist neu.', exampleRu:'Школа новая.', hard:false, shown:0, correct:0 },
+      { id:3, de:'das Buch', ru:'книга', article:'das', topic:'Учёба', category:'reverse', exampleDe:'Das Buch ist interessant.', exampleRu:'Книга интересная.', hard:false, shown:0, correct:0 },
+      { id:4, de:'essen', ru:'есть, кушать', article:'', topic:'Еда', category:'often', exampleDe:'Ich will Pizza essen.', exampleRu:'Я хочу есть пиццу.', hard:false, shown:0, correct:0 },
+      { id:5, de:'das Wasser', ru:'вода', article:'das', topic:'Еда', category:'rare', exampleDe:'Das Wasser ist kalt.', exampleRu:'Вода холодная.', hard:false, shown:0, correct:0 },
+      { id:6, de:'der Freund', ru:'друг', article:'der', topic:'Люди', category:'often', exampleDe:'Mein Freund lernt Deutsch.', exampleRu:'Мой друг учит немецкий.', hard:false, shown:0, correct:0 },
+      { id:7, de:'sprechen', ru:'говорить', article:'', topic:'Общение', category:'often', exampleDe:'Kannst du Deutsch sprechen?', exampleRu:'Ты можешь говорить по-немецки?', hard:false, shown:0, correct:0 },
+      { id:8, de:'die Stadt', ru:'город', article:'die', topic:'Место', category:'rare', exampleDe:'Die Stadt ist schön.', exampleRu:'Город красивый.', hard:false, shown:0, correct:0 },
+    ];
+
+    const DAILY_GOAL = 20;
+
+    // ─── AUTH ─────────────────────────────────────────────────────
+    function getUsers() { return JSON.parse(localStorage.getItem('dm_users') || '{}'); }
+    function saveUsers(u) { localStorage.setItem('dm_users', JSON.stringify(u)); }
+    function getCurrentUser() { return localStorage.getItem('dm_current') || null; }
+    function setCurrentUser(u) { localStorage.setItem('dm_current', u); }
+    function clearCurrentUser() { localStorage.removeItem('dm_current'); }
+
+    function getUserData(username) {
+      const key = `dm_data_${username}`;
+      return JSON.parse(localStorage.getItem(key) || 'null');
+    }
+
+    function saveUserData(username, data) {
+      localStorage.setItem(`dm_data_${username}`, JSON.stringify(data));
+    }
+
+    function initUserData() {
+      return {
+        words: JSON.parse(JSON.stringify(defaultWords)),
+        stats: { studiedToday: 0, known: 0, almost: 0, unknown: 0, quizCorrect: 0, quizTotal: 0, streak: 1, lastDate: new Date().toDateString() }
+      };
+    }
+
+    let currentUser = null;
+    let words = [];
+    let appStats = {};
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabReg').classList.toggle('active', !isLogin);
+      document.getElementById('authError').textContent = '';
+    }
+
+    function doLogin() {
+      const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const users = getUsers();
+
+      if (!username || !password) {
+        document.getElementById('authError').textContent = 'Заполни все поля';
+        return;
+      }
+
+      if (!users[username] || users[username].password !== btoa(password)) {
+        document.getElementById('authError').textContent = 'Неверный логин или пароль';
+        return;
+      }
+
+      setCurrentUser(username);
+      loadApp(username);
+    }
+
+    function doRegister() {
+      const name = document.getElementById('regName').value.trim();
+      const username = document.getElementById('regUsername').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value;
+      const users = getUsers();
+
+      if (!name || !username || !password) {
+        document.getElementById('authError').textContent = 'Заполни все поля';
+        return;
+      }
+
+      if (username.length < 3) {
+        document.getElementById('authError').textContent = 'Логин должен быть не менее 3 символов';
+        return;
+      }
+
+      if (password.length < 4) {
+        document.getElementById('authError').textContent = 'Пароль должен быть не менее 4 символов';
+        return;
+      }
+
+      if (users[username]) {
+        document.getElementById('authError').textContent = 'Такой логин уже занят';
+        return;
+      }
+
+      users[username] = { name, password: btoa(password) };
+      saveUsers(users);
+      saveUserData(username, initUserData());
+      setCurrentUser(username);
+      loadApp(username);
+    }
+
+    function doLogout() {
+      clearCurrentUser();
+      currentUser = null;
+      document.getElementById('app').classList.remove('visible');
+      document.getElementById('authScreen').classList.remove('hidden');
+      toggleUserMenu(true);
+    }
+
+    function loadApp(username) {
+      currentUser = username;
+      const users = getUsers();
+      const user = users[username];
+
+      let data = getUserData(username);
+      if (!data) {
+        data = initUserData();
+        saveUserData(username, data);
+      }
+
+      words = data.words;
+      appStats = data.stats;
+
+      // streak check
+      const today = new Date().toDateString();
+      if (appStats.lastDate !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        if (appStats.lastDate === yesterday) {
+          appStats.streak = (appStats.streak || 1) + 1;
+        } else {
+          appStats.streak = 1;
+        }
+        appStats.studiedToday = 0;
+        appStats.lastDate = today;
+      }
+
+      document.getElementById('avatarLetter').textContent = (user.name || username)[0].toUpperCase();
+      document.getElementById('menuUserName').textContent = user.name || username;
+
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('app').classList.add('visible');
+
+      fillTopics();
+      applyFilters();
+      renderStats();
+      renderHardWords();
+      renderAllWords();
+      showScreen('learnScreen');
+      updateHeader();
+    }
+
+    function updateHeader() {
+      document.getElementById('streakCount').textContent = appStats.streak || 1;
+      document.getElementById('dailyLeft').textContent = Math.max(0, DAILY_GOAL - appStats.studiedToday);
+    }
+
+    function toggleUserMenu(forceClose) {
+      const menu = document.getElementById('userMenu');
+      if (forceClose) { menu.classList.add('hidden'); return; }
+      menu.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('userMenu');
+      if (!menu.classList.contains('hidden') && !e.target.closest('.avatar-btn') && !e.target.closest('.user-menu')) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    // ─── CORE ─────────────────────────────────────────────────────
+    function saveAll() {
+      if (!currentUser) return;
+      saveUserData(currentUser, { words, stats: appStats });
+    }
+
+    function fillTopics() {
+      const topics = [...new Set(words.map(w => w.topic))].filter(Boolean);
+      const sel = document.getElementById('topicFilter');
+      sel.innerHTML = '<option value="all">Все темы</option>';
+      topics.forEach(t => {
+        const o = document.createElement('option');
+        o.value = t; o.textContent = t;
+        sel.appendChild(o);
+      });
+    }
+
+    let filteredWords = [];
+    let currentIndex = 0;
+    let currentMode = 'de-ru';
+    let isFlipped = false;
+
+    function applyFilters() {
+      const category = document.getElementById('categoryFilter').value;
+      const topic = document.getElementById('topicFilter').value;
+      filteredWords = words.filter(w => {
+        const okCat = category === 'all' || (category === 'hard-only' ? w.hard : w.category === category);
+        const okTopic = topic === 'all' || w.topic === topic;
+        return okCat && okTopic;
+      });
+      if (!filteredWords.length) filteredWords = [...words];
+      currentIndex = 0;
+      renderCurrent();
+    }
+
+    function getCurrentWord() {
+      if (!filteredWords.length) return null;
+      return filteredWords[currentIndex % filteredWords.length];
+    }
+
+    function getDisplayMode(word) {
+      if (currentMode === 'mixed') return Math.random() > 0.5 ? 'de-ru' : 'ru-de';
+      if (currentMode === 'de-ru' && word.category === 'reverse') return 'ru-de';
+      return currentMode;
+    }
+
+    function renderCurrent() {
+      if (currentMode === 'quiz') {
+        document.getElementById('flashcardView').classList.add('hidden');
+        document.getElementById('quizView').classList.remove('hidden');
+        renderQuiz();
+        return;
+      }
+      document.getElementById('flashcardView').classList.remove('hidden');
+      document.getElementById('quizView').classList.add('hidden');
+
+      const word = getCurrentWord();
+      if (!word) return;
+
+      isFlipped = false;
+      document.getElementById('card').classList.remove('flipped');
+
+      const mode = getDisplayMode(word);
+      const question = mode === 'de-ru' ? word.de : word.ru;
+      const answer = mode === 'de-ru' ? word.ru : word.de;
+
+      document.getElementById('frontFace').innerHTML = `
+        <div class="card-label">${mode === 'de-ru' ? '🇩🇪 Немецкий' : '🇷🇺 Русский'}</div>
+        <div class="card-word">${question}</div>
+        <div class="card-topic">${word.topic || 'Без темы'}</div>
+        <div class="card-hint">👆 Нажми, чтобы увидеть ответ</div>
+      `;
+
+      document.getElementById('backFace').innerHTML = `
+        <div class="card-label">Ответ</div>
+        <div class="card-answer">${answer}</div>
+        ${word.article ? `<div class="card-article">Артикль: <strong>${word.article}</strong></div>` : ''}
+        ${word.exampleDe ? `<div class="card-example">${word.exampleDe}<div class="example-ru">${word.exampleRu || ''}</div></div>` : ''}
+      `;
+
+      const hardBtn = document.getElementById('hardBtn');
+      hardBtn.classList.toggle('active-hard', !!word.hard);
+      hardBtn.textContent = word.hard ? '🔥 Убрать из трудных' : '🔥 В трудные';
+
+      const total = filteredWords.length;
+      const pct = total > 0 ? ((currentIndex % total) / total) * 100 : 0;
+      document.getElementById('progressFill').style.width = pct + '%';
+
+      updateHeader();
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      document.getElementById('card').classList.toggle('flipped', isFlipped);
+    }
+
+    function moveNext() {
+      currentIndex = (currentIndex + 1) % filteredWords.length;
+      renderCurrent();
+    }
+
+    function gradeCurrent(level) {
+      const word = getCurrentWord();
+      if (!word) return;
+      word.shown += 1;
+      appStats.studiedToday += 1;
+
+      if (level === 'unknown') { word.category = 'often'; appStats.unknown += 1; showToast('Не знаю — поставлено в «чаще»', 'error'); }
+      if (level === 'almost') { word.category = 'rare'; appStats.almost += 1; showToast('Почти — поставлено в «реже»', 'info'); }
+      if (level === 'known') {
+        word.correct += 1; appStats.known += 1;
+        word.category = (currentMode === 'ru-de' || word.category === 'reverse') ? 'reverse' : 'rare';
+        showToast('Отлично! ✓', 'success');
+      }
+
+      saveAll(); applyFilters(); moveNext(); updateHeader();
+    }
+
+    function toggleHard() {
+      const word = getCurrentWord();
+      if (!word) return;
+      word.hard = !word.hard;
+      saveAll();
+      renderHardWords();
+      renderCurrent();
+      showToast(word.hard ? '🔥 Добавлено в трудные' : 'Убрано из трудных', 'info');
+    }
+
+    function shuffleWords() {
+      for (let i = filteredWords.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredWords[i], filteredWords[j]] = [filteredWords[j], filteredWords[i]];
+      }
+      currentIndex = 0;
+      renderCurrent();
+      showToast('Перемешано!', 'info');
+    }
+
+    function confirmReset() {
+      if (!confirm('Сбросить весь прогресс? Это нельзя отменить.')) return;
+      words = JSON.parse(JSON.stringify(defaultWords));
+      appStats = { studiedToday: 0, known: 0, almost: 0, unknown: 0, quizCorrect: 0, quizTotal: 0, streak: 1, lastDate: new Date().toDateString() };
+      saveAll(); fillTopics(); applyFilters(); renderStats(); renderHardWords(); renderAllWords();
+      showToast('Прогресс сброшен', 'error');
+    }
+
+    // ─── QUIZ ─────────────────────────────────────────────────────
+    function renderQuiz() {
+      const pool = filteredWords.length >= 4 ? filteredWords : words;
+      const word = pool[Math.floor(Math.random() * pool.length)];
+      if (!word) return;
+
+      const askRu = Math.random() > 0.5;
+      const correctText = askRu ? word.de : word.ru;
+
+      document.getElementById('quizPrompt').textContent = askRu ? word.ru : word.de;
+
+      const distractors = words.filter(w => w.id !== word.id).map(w => askRu ? w.de : w.ru);
+      for (let i = distractors.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [distractors[i], distractors[j]] = [distractors[j], distractors[i]];
+      }
+      const options = [correctText, ...distractors.slice(0, 3)];
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      const resultEl = document.getElementById('quizResult');
+      resultEl.textContent = '';
+      resultEl.className = 'quiz-result';
+
+      const container = document.getElementById('quizOptions');
+      container.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          document.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
+          appStats.quizTotal += 1;
+          if (opt === correctText) {
+            btn.classList.add('correct');
+            appStats.quizCorrect += 1;
+            resultEl.textContent = '✓ Правильно!';
+            resultEl.className = 'quiz-result correct';
+          } else {
+            btn.classList.add('wrong');
+            document.querySelectorAll('.quiz-option').forEach(b => {
+              if (b.textContent === correctText) b.classList.add('correct');
+            });
+            resultEl.textContent = `✗ Неверно. Правильный ответ: ${correctText}`;
+            resultEl.className = 'quiz-result wrong';
+          }
+          saveAll(); renderStats(); updateHeader();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // ─── STATS ────────────────────────────────────────────────────
+    function renderStats() {
+      const hardCount = words.filter(w => w.hard).length;
+      const oftenCount = words.filter(w => w.category === 'often').length;
+      const rareCount = words.filter(w => w.category === 'rare').length;
+      const acc = appStats.quizTotal > 0 ? Math.round(appStats.quizCorrect / appStats.quizTotal * 100) : 0;
+
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card"><div class="stat-value blue">${appStats.studiedToday}</div><div class="stat-label">Сегодня</div></div>
+        <div class="stat-card"><div class="stat-value green">${appStats.known}</div><div class="stat-label">Знаю</div></div>
+        <div class="stat-card"><div class="stat-value yellow">${appStats.almost}</div><div class="stat-label">Почти знаю</div></div>
+        <div class="stat-card"><div class="stat-value red">${appStats.unknown}</div><div class="stat-label">Не знаю</div></div>
+        <div class="stat-card"><div class="stat-value purple">${appStats.streak || 1}</div><div class="stat-label">🔥 Дней подряд</div></div>
+        <div class="stat-card"><div class="stat-value blue">${acc}%</div><div class="stat-label">Точность теста</div></div>
+        <div class="stat-card"><div class="stat-value yellow">${oftenCount}</div><div class="stat-label">Часто повторять</div></div>
+        <div class="stat-card"><div class="stat-value green">${rareCount}</div><div class="stat-label">Редко повторять</div></div>
+        <div class="stat-card"><div class="stat-value red">${hardCount}</div><div class="stat-label">Трудных слов</div></div>
+      `;
+    }
+
+    function renderHardWords() {
+      const hardWords = words.filter(w => w.hard);
+      const el = document.getElementById('hardWordsList');
+      if (!hardWords.length) {
+        el.innerHTML = '<div class="empty-state"><div class="empty-icon">🎯</div><p>Нет трудных слов — отлично!</p></div>';
+        return;
+      }
+      el.innerHTML = hardWords.map(w => `
+        <div class="word-chip">
+          <div>
+            <strong>${w.de}</strong>
+            <div class="chip-ru">${w.ru}</div>
+          </div>
+          <span class="chip-tag">${w.topic}</span>
+        </div>
+      `).join('');
+    }
+
+    // ─── ADD WORD ─────────────────────────────────────────────────
+    function clearForm() {
+      document.getElementById('editWordId').value = '';
+      document.getElementById('quickWordInput').value = '';
+      document.getElementById('quickTranslateInput').value = '';
+      document.getElementById('articleInput').value = '';
+      document.getElementById('topicInput').value = '';
+      document.getElementById('newCategoryInput').value = 'often';
+      document.getElementById('exampleDeInput').value = '';
+      document.getElementById('exampleRuInput').value = '';
+      document.getElementById('addFormTitle').textContent = '✨ Добавить слово';
+    }
+
+    function saveWord() {
+      const rawDe = document.getElementById('quickWordInput').value.trim();
+      const rawRu = document.getElementById('quickTranslateInput').value.trim();
+      if (!rawDe || !rawRu) { showToast('Введи слово и перевод', 'error'); return; }
+
+      const detected = rawDe.split(' ')[0];
+      const autoArticle = ['der','die','das'].includes(detected) ? detected : '';
+
+      const data = {
+        de: rawDe, ru: rawRu,
+        article: document.getElementById('articleInput').value.trim() || autoArticle,
+        topic: document.getElementById('topicInput').value.trim() || 'Без темы',
+        category: document.getElementById('newCategoryInput').value,
+        exampleDe: document.getElementById('exampleDeInput').value.trim() || `${rawDe}.`,
+        exampleRu: document.getElementById('exampleRuInput').value.trim() || `${rawRu}.`
+      };
+
+      const id = Number(document.getElementById('editWordId').value);
+      if (id) {
+        const w = words.find(x => x.id === id);
+        if (w) Object.assign(w, data);
+        showToast('Слово обновлено ✓', 'success');
+      } else {
+        words.push({ id: Date.now(), ...data, hard: false, shown: 0, correct: 0 });
+        showToast('Слово добавлено ✓', 'success');
+      }
+
+      saveAll(); fillTopics(); clearForm(); applyFilters(); renderHardWords(); renderStats();
+      showScreen('learnScreen');
+    }
+
+    // ─── ALL WORDS ────────────────────────────────────────────────
+    let wordsFilterVal = 'all';
+
+    function filterWords(val, btn) {
+      wordsFilterVal = val;
+      document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderAllWords();
+    }
+
+    function renderAllWords() {
+      let list = words;
+      if (wordsFilterVal === 'often') list = words.filter(w => w.category === 'often');
+      else if (wordsFilterVal === 'rare') list = words.filter(w => w.category === 'rare');
+      else if (wordsFilterVal === 'hard') list = words.filter(w => w.hard);
+
+      const el = document.getElementById('allWordsList');
+      if (!list.length) {
+        el.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>Нет слов в этой категории</p></div>';
+        return;
+      }
+
+      el.innerHTML = list.map(w => `
+        <div class="word-card">
+          <div class="word-card-info">
+            <div class="word-card-de">${w.de}</div>
+            <div class="word-card-ru">${w.ru}</div>
+            <div class="word-tags">
+              <span class="word-tag">${w.topic}</span>
+              <span class="word-tag ${w.category}">${catLabel(w.category)}</span>
+              ${w.hard ? '<span class="word-tag hard">🔥 Трудное</span>' : ''}
+            </div>
+          </div>
+          <div class="word-card-actions">
+            <button class="word-edit-btn" onclick="editWord(${w.id})">✏️</button>
+            <button class="word-del-btn" onclick="deleteWord(${w.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function catLabel(v) {
+      if (v === 'often') return 'Часто';
+      if (v === 'rare') return 'Редко';
+      if (v === 'reverse') return 'Обратный';
+      return v;
+    }
+
+    function editWord(id) {
+      const w = words.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('editWordId').value = w.id;
+      document.getElementById('quickWordInput').value = w.de;
+      document.getElementById('quickTranslateInput').value = w.ru;
+      document.getElementById('articleInput').value = w.article;
+      document.getElementById('topicInput').value = w.topic;
+      document.getElementById('newCategoryInput').value = w.category;
+      document.getElementById('exampleDeInput').value = w.exampleDe;
+      document.getElementById('exampleRuInput').value = w.exampleRu;
+      document.getElementById('addFormTitle').textContent = '✏️ Редактировать слово';
+      showScreen('addScreen');
+    }
+
+    function deleteWord(id) {
+      const w = words.find(x => x.id === id);
+      if (!w || !confirm(`Удалить «${w.de}»?`)) return;
+      words = words.filter(x => x.id !== id);
+      saveAll(); fillTopics(); applyFilters(); renderHardWords(); renderStats(); renderAllWords();
+      showToast('Слово удалено', 'error');
+    }
+
+    window.editWord = editWord;
+    window.deleteWord = deleteWord;
+
+    // ─── SCREENS ──────────────────────────────────────────────────
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id));
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.screen === id);
+      });
+
+      if (id === 'statsScreen') { renderStats(); renderHardWords(); }
+      if (id === 'wordsScreen') renderAllWords();
+      if (id === 'learnScreen') renderCurrent();
+
+      document.getElementById('userMenu').classList.add('hidden');
+    }
+
+    // ─── EVENTS ───────────────────────────────────────────────────
+    document.getElementById('modeSelect').addEventListener('change', e => {
+      currentMode = e.target.value; renderCurrent();
+    });
+    document.getElementById('categoryFilter').addEventListener('change', applyFilters);
+    document.getElementById('topicFilter').addEventListener('change', applyFilters);
+
+    // ─── TOAST ────────────────────────────────────────────────────
+    let toastTimer;
+    function showToast(msg, type = 'info') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast ${type} show`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // ─── INIT ─────────────────────────────────────────────────────
+    const saved = getCurrentUser();
+    if (saved) {
+      loadApp(saved);
+    }
+
+    // Enter key support for auth
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      if (!document.getElementById('authScreen').classList.contains('hidden')) {
+        const isLogin = !document.getElementById('loginForm').classList.contains('hidden');
+        isLogin ? doLogin() : doRegister();
+      }
+    });
+  </script>
+</body>
+</html>
